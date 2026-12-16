@@ -580,3 +580,7 @@ headless-теста выглядит как `ÅÃÃÎÃ`. В самом Logic Ar
 
 - Chubrik — за Logic Arrows и онлайн-компилятор.
 - farmer2010 — за Python-эмулятор Chubrik-processor-emulator.
+
+## Лицензия
+
+Проект распространяется под лицензией MIT. См. [LICENSE](LICENSE).
