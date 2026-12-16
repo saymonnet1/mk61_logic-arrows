@@ -4,14 +4,29 @@ print_scientific12:
   st a, data_value
   ld a, data_addr
   inc a
-  ; Не более 7 цифр мантиссы: строка должна помещаться в 11 столбцов,
-  ; чтобы на терминале 12×4 не срабатывал перенос на 12-м символе.
-  ldi b, 7
+  ; 6 цифр + точка + два знака + порядок = максимум 11 символов:
+  ; строка должна помещаться в терминал 12×4 без переноса.
+  ldi b, 6
   cmp a, b
   jc ps12_count_ok
-  ldi a, 7
+  ldi a, 6
 ps12_count_ok:
   st a, ps12_count
+  ; Первая цифра мантиссы.
+  ldi a, 56
+  ldi b, print_x_digit
+  ldi c, ps12_ret_first
+  jmp do_call
+ps12_ret_first:
+  ldi a, "."
+  st a, 0x3C
+  ld a, ps12_count
+  dec a
+  st a, ps12_count
+  jz ps12_exponent
+  ld a, data_value
+  inc a
+  st a, data_value
 ps12_mant:
   ldi a, 56
   ldi b, print_x_digit
@@ -25,6 +40,7 @@ ps12_ret1:
   dec a
   st a, ps12_count
   jnz ps12_mant
+ps12_exponent:
   ld a, numX+1
   test a
   js ps12_neg
