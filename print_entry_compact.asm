@@ -14,6 +14,12 @@ pec_sign_done:
   ld a, entry_count_point
   ldi b, ENTRY_COUNT_MASK
   and a, b
+  ; Показываем не более 7 цифр мантиссы и в компактном вводе с порядком.
+  ldi b, 7
+  cmp a, b
+  jc pec_count_ok
+  ldi a, 7
+pec_count_ok:
   mov c, a
   ldi b, prod
   test c

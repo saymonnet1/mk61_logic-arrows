@@ -10561,6 +10561,13 @@ print_scientific12:
   st a, data_value
   ld a, data_addr
   inc a
+  ; Не более 7 цифр мантиссы: строка должна помещаться в 11 столбцов,
+  ; чтобы на терминале 12×4 не срабатывал перенос на 12-м символе.
+  ldi b, 7
+  cmp a, b
+  jc ps12_count_ok
+  ldi a, 7
+ps12_count_ok:
   st a, ps12_count
 ps12_mant:
   ldi a, 56
@@ -10614,6 +10621,12 @@ pec_sign_done:
   ld a, entry_count_point
   ldi b, ENTRY_COUNT_MASK
   and a, b
+  ; Показываем не более 7 цифр мантиссы и в компактном вводе с порядком.
+  ldi b, 7
+  cmp a, b
+  jc pec_count_ok
+  ldi a, 7
+pec_count_ok:
   mov c, a
   ldi b, prod
   test c
