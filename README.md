@@ -578,8 +578,8 @@ headless-теста выглядит как `ÅÃÃÎÃ`. В самом Logic Ar
 
 ## Благодарности
 
-- Chubrik — за Logic Arrows и онлайн-компилятор.
-- farmer2010 — за Python-эмулятор Chubrik-processor-emulator.
+- [Chubrik](https://github.com/chubrik) — за Logic Arrows и онлайн-компилятор.
+- [farmer2010](https://github.com/farmer2010) — за Python-эмулятор Chubrik-processor-emulator.
 
 ## Лицензия
 
