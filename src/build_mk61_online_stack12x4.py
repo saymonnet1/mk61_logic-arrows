@@ -15,7 +15,8 @@ import re
 import build_mk61
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_PATH = os.path.join(HERE, "mk61_online_stack12x4.asm")
+ROOT = os.path.dirname(HERE)
+OUT_PATH = os.path.join(ROOT, "mk61_online_stack12x4.asm")
 
 BANK_RE = re.compile(r"^\s*\.bank\s+(\d+)\b")
 UNSUPPORTED_RE = re.compile(r"^\s*\.(set_terminal_w|set_terminal_h|set_speed)\b")
@@ -60,6 +61,7 @@ def main():
             continue
         out_lines.append(line)
 
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(out_lines) + "\n")
     print(f"written {OUT_PATH} ({len(out_lines)} lines, last bank {prev_bank})")

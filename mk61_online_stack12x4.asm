@@ -18,7 +18,7 @@ entry db 0,0,0,0,0,0
 temp db 0,0,0,0,0,0
 prod db 0,0,0,0,0,0,0,0
 status db 0
-status2 db 0
+status2 db 2
 entry_count_point db 0xF0
 entry_exp db 0
 pc db 0

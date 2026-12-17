@@ -1,7 +1,8 @@
 import os, sys, io, contextlib
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = os.environ.get('MK61_EMU_BASE') or os.path.dirname(HERE)
-MK = HERE
+REPO = os.path.dirname(HERE)
+BASE = os.environ.get('MK61_EMU_BASE') or os.path.dirname(REPO)
+MK = os.path.join(REPO, 'src')
 sys.path.insert(0, BASE)
 os.environ.setdefault('SDL_VIDEODRIVER', 'dummy')
 os.environ.setdefault('SDL_AUDIODRIVER', 'dummy')
@@ -54,7 +55,7 @@ def build_asm(main_text, path):
 
 def run_main(main_text, keys='', path=None, verbose=False):
     if path is None:
-        path = os.path.join(MK, '_tmp_test.asm')
+        path = os.path.join(HERE, '_tmp_test.asm')
     build_asm(main_text, path)
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):

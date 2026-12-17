@@ -2,7 +2,7 @@
 """Измерить число CPU-тиков на обработку команд МК-61.
 
 TPS в Python-эмуляторе — это число инструкций процессора v2 в секунду.
-Скрипт загружает mk61.asm, для каждой команды подготавливает состояние
+Скрипт загружает legacy/mk61.asm, для каждой команды подготавливает состояние
 стековой машины и считает инструкции CPU v2 от чтения первого ключа
 команды до возврата главного цикла к ожиданию следующего ключа.
 
@@ -16,13 +16,14 @@ import time
 from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-BASE = os.path.dirname(HERE)
+REPO = os.path.dirname(HERE)
+BASE = os.environ.get("MK61_EMU_BASE") or os.path.dirname(REPO)
 sys.path.insert(0, BASE)
 
 import headless_test  # noqa: E402  (настраивает headless-окружение)
 from headless_test import HarnessEmulator  # noqa: E402
 
-ASM_PATH = os.path.join(HERE, "mk61.asm")
+ASM_PATH = os.path.join(REPO, "legacy", "mk61.asm")
 OUT_PATH = os.path.join(HERE, "speed_measurements.json")
 
 
@@ -148,15 +149,15 @@ TESTS = [
     ("pow_2_3", "логарифмы", "2\n3", "fy", "2^3"),
 
     # Тригонометрия
-    ("sin_0.5", "тригонометрия", ".5", "f7", "sin 0.5 (RAD)"),
-    ("cos_0.5", "тригонометрия", ".5", "f8", "cos 0.5 (RAD)"),
-    ("tan_0.5", "тригонометрия", ".5", "f9", "tg 0.5 (RAD)"),
-    ("asin_0.5", "тригонометрия", ".5", "f4", "asin 0.5 (RAD)"),
-    ("acos_0.5", "тригонометрия", ".5", "f5", "acos 0.5 (RAD)"),
-    ("atan_1", "тригонометрия", "1", "f6", "atan 1 (RAD)"),
-    ("sin_deg_30", "тригонометрия", "aa30", "f7", "sin 30° (DEG)"),
-    ("asin_deg_0.5", "тригонометрия", "aa.5", "f4", "asin 0.5 (DEG)"),
-    ("tan_deg_90_error", "тригонометрия", "aa90", "f9", "tg 90° (DEG, ошибка)"),
+    ("sin_0.5", "тригонометрия", "a.5", "f7", "sin 0.5 (RAD)"),
+    ("cos_0.5", "тригонометрия", "a.5", "f8", "cos 0.5 (RAD)"),
+    ("tan_0.5", "тригонометрия", "a.5", "f9", "tg 0.5 (RAD)"),
+    ("asin_0.5", "тригонометрия", "a.5", "f4", "asin 0.5 (RAD)"),
+    ("acos_0.5", "тригонометрия", "a.5", "f5", "acos 0.5 (RAD)"),
+    ("atan_1", "тригонометрия", "a1", "f6", "atan 1 (RAD)"),
+    ("sin_deg_30", "тригонометрия", "30", "f7", "sin 30° (DEG)"),
+    ("asin_deg_0.5", "тригонометрия", ".5", "f4", "asin 0.5 (DEG)"),
+    ("tan_deg_90_error", "тригонометрия", "90", "f9", "tg 90° (DEG, ошибка)"),
 
     # K-функции
     ("K_abs", "K-функции", "3", "k4", "K|x|"),

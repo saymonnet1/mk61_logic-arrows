@@ -15,13 +15,15 @@ import re
 import build_mk61
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_PATH = os.path.join(HERE, "mk61_online.asm")
+ROOT = os.path.dirname(HERE)
+OUT_PATH = os.path.join(ROOT, "legacy", "mk61_online.asm")
 
 BANK_RE = re.compile(r"^\s*\.bank\s+(\d+)\b")
 UNSUPPORTED_RE = re.compile(r"^\s*\.(set_terminal_w|set_terminal_h|set_speed)\b")
 
 
 def main():
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     parts = [
         "; МК-61 для Logic Arrows v2: вариант для онлайн-компилятора\n",
         "; Input: Assembly · Chubrik v2; Output: Diskette · Chubrik v2 · 32 KB\n",

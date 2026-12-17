@@ -12,7 +12,8 @@ import os
 import build_mk61
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT_PATH = os.path.join(HERE, "mk61_stack12x4.asm")
+ROOT = os.path.dirname(HERE)
+OUT_PATH = os.path.join(ROOT, "mk61_stack12x4.asm")
 
 
 def main():
@@ -35,6 +36,7 @@ def main():
     ]
     parts.extend(build_mk61.read(name) for name in modules)
     source = "\n".join(parts)
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         f.write(source)
     print(f"written {OUT_PATH} ({len(source)} bytes)")

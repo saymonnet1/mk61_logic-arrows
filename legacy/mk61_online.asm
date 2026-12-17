@@ -1,8 +1,10 @@
-; МК-61 для Logic Arrows v2: эмулятор уровня команд
+; МК-61 для Logic Arrows v2: вариант для онлайн-компилятора
 
-.set_terminal_w 16
+; Input: Assembly · Chubrik v2; Output: Diskette · Chubrik v2 · 32 KB
 
-.set_terminal_h 8
+; Отличия от mk61.asm: удалены .set_terminal_w/h, .bank переименованы,
+
+; пропущенные банки заполнены нулями для сохранения нумерации.
 
 ; ===== Common area for MK-61 emulator (v2) =====
 jmp main
@@ -18,7 +20,7 @@ entry db 0,0,0,0,0,0
 temp db 0,0,0,0,0,0
 prod db 0,0,0,0,0,0,0,0
 status db 0
-status2 db 0
+status2 db 2
 entry_count_point db 0xF0
 entry_exp db 0
 pc db 0
@@ -137,7 +139,7 @@ sqrt_n equ numZ
 sqrt_s equ numT+2
 gl_param equ spare
 
-.bank 1
+.bank MK61_BANK_1
 main:
   ldi a, 1
   st a, 0x3F
@@ -174,7 +176,7 @@ main_ret_proc:
 main_ret_disp:
   jmp main_loop
 
-.bank 2
+.bank MK61_BANK_2
 print_hex:
   ld a, tmp
   mov c, a
@@ -234,7 +236,7 @@ pd_loop:
   st a, 0x3C
   jmp do_return
 
-.bank 3
+.bank MK61_BANK_3
 print_result:
   ld a, numX
   test a
@@ -262,7 +264,11 @@ pr_ret1:
 pr_ret2:
   jmp do_return
 
-.bank 6
+.bank MK61_BANK_4
+MK61_DUMMY_4 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_5
+MK61_DUMMY_5 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_6
 lift_stack:
   ldi a, numZ
   st a, ptr1
@@ -331,7 +337,7 @@ st_swap1:
   jmp do_return
 
 ; ---- pointer helpers ----
-.bank 7
+.bank MK61_BANK_7
 copy6:
   ld a, ptr1
   ld b, ptr2
@@ -405,7 +411,7 @@ swap_loop:
   jnz swap_loop
   jmp do_return
 
-.bank 8
+.bank MK61_BANK_8
 add_mant:
   ldi a, entry+5
   st a, ar_ptrA
@@ -491,7 +497,7 @@ add_pass_done:
   jnz add_byte_loop
   jmp do_return
 
-.bank 9
+.bank MK61_BANK_9
 shift_right:
   ld b, ptr1
   ldi c, 4
@@ -530,7 +536,7 @@ sr_loop:
 
 ; ---- normalize temp ----
 
-.bank 10
+.bank MK61_BANK_10
 normalize_temp:
   ld a, temp+2
   ld b, temp+3
@@ -605,7 +611,7 @@ n_zero:
   st a, temp+5
   jmp do_return
 
-.bank 11
+.bank MK61_BANK_11
 sub_mant:
   ldi a, entry+5
   st a, ar_ptrA
@@ -698,7 +704,7 @@ sub_pass_done:
   jnz sub_byte_loop
   jmp do_return
 
-.bank 12
+.bank MK61_BANK_12
 cmd_add:
   clr a
   st a, pending_base
@@ -764,7 +770,7 @@ cc_ret6:
   st a, status
   jmp do_return
 
-.bank 13
+.bank MK61_BANK_13
 align:
   ld a, entry+2
   test a
@@ -839,7 +845,7 @@ as_signs:
 as_ret_signop:
   jmp do_return
 
-.bank 14
+.bank MK61_BANK_14
 signop:
   ld a, entry
   ld b, temp
@@ -892,7 +898,7 @@ sop_finish:
 sop_ret_finish:
   jmp do_return
 
-.bank 15
+.bank MK61_BANK_15
 finish_result:
   ld a, entry
   st a, temp
@@ -942,7 +948,7 @@ fr_ret_norm:
 fr_ret_copy:
   jmp do_return
 
-.bank 16
+.bank MK61_BANK_16
 entry_begin:
   ld a, status
   ldi b, ST_ENTRY_ACTIVE
@@ -992,7 +998,7 @@ eb_done:
   jmp do_return
 
 
-.bank 17
+.bank MK61_BANK_17
 entry_digit:
   ldi a, 16
   ldi b, entry_begin
@@ -1054,7 +1060,7 @@ ed_ret_update:
   jmp do_return
 
 
-.bank 18
+.bank MK61_BANK_18
 entry_point:
   ldi a, 16
   ldi b, entry_begin
@@ -1089,7 +1095,7 @@ ep_done:
 ep_ret_update:
   jmp do_return
 
-.bank 19
+.bank MK61_BANK_19
 entry_finalize:
   ld a, status
   ldi b, ST_ENTRY_ACTIVE
@@ -1179,7 +1185,7 @@ ef_exp_store:
 ef_ret_finish:
   jmp do_return
 
-.bank 20
+.bank MK61_BANK_20
 entry_finish:
   ; normalize via temp
   ldi a, entry
@@ -1213,7 +1219,7 @@ ef_ret_copy2:
   st a, status
   jmp do_return
 
-.bank 21
+.bank MK61_BANK_21
 entry_chs:
   ld a, status
   ldi b, ST_ENTRY_ACTIVE
@@ -1278,7 +1284,7 @@ eex_ret:
   st a, status
   jmp do_return
 
-.bank 22
+.bank MK61_BANK_22
 entry_cx:
   ld a, status
   ldi b, 0x81
@@ -1308,7 +1314,7 @@ cx_ret1:
 cx_ret2:
   jmp do_return
 
-.bank 23
+.bank MK61_BANK_23
 entry_enter:
   ld a, status
   ldi b, ST_ENTRY_ACTIVE
@@ -1332,7 +1338,7 @@ enter_ret2:
   st a, status
   jmp do_return
 
-.bank 24
+.bank MK61_BANK_24
 pending_addr:
   ld a, data_value
   ldi b, 10
@@ -1391,7 +1397,7 @@ pa_first:
   st a, addr_first
   jmp do_return
 
-.bank 25
+.bank MK61_BANK_25
 pending_reg:
   ld a, data_value
   ldi b, 10
@@ -1451,7 +1457,9 @@ pr_exec:
 pr_ret:
   jmp do_return
 
-.bank 27
+.bank MK61_BANK_26
+MK61_DUMMY_26 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_27
 process_key:
   ld a, status2
   ldi b, ST2_PENDING_MASK
@@ -1525,7 +1533,7 @@ pk_angle:
 pk_ret_angle:
   jmp do_return
 
-.bank 28
+.bank MK61_BANK_28
 handle_normal:
   ld a, data_value
   ldi b, 28
@@ -1577,7 +1585,7 @@ ca_ok:
   st a, status2
   jmp do_return
 
-.bank 29
+.bank MK61_BANK_29
 handle_prefix:
   ldi a, 31
   ldi b, get_command
@@ -1622,7 +1630,7 @@ hp_mode_prg:
   st a, status
   jmp do_return
 
-.bank 30
+.bank MK61_BANK_30
 dispatch_code:
   ldi a, 32
   ldi b, classify_command
@@ -1690,7 +1698,7 @@ dc_exec_run:
 dc_ret_ex:
   jmp do_return
 
-.bank 31
+.bank MK61_BANK_31
 get_command:
   ld a, status2
   ldi b, ST2_PREFIX_MASK
@@ -1711,7 +1719,7 @@ prim_tab db 0x00,0x01,0x02,0x03,0x04,0x05,0x06,0x07,0x08,0x09,0x0A,0x10,0x11,0x1
 f_tab db 0x15,0x16,0x17,0x18,0x19,0x1A,0x1B,0x1C,0x1D,0x1E,0x25,0x20,0x21,0x22,0x23,0x0F,0xFE,0xFD,0xFC,0xFF,0xFF,0x57,0x59,0x5B,0x5D,0x58,0x5A,0x24,0x5E,0x5C,0xFF
 k_tab db 0x54,0x55,0x56,0x30,0x31,0x32,0x33,0x34,0x35,0x36,0x37,0x26,0x27,0x28,0x29,0x3B,0x39,0x38,0x3A,0xFF,0xFF,0x70,0x90,0xB0,0xD0,0x80,0xA0,0x2A,0xE0,0xC0,0xFF
 
-.bank 32
+.bank MK61_BANK_32
 classify_command:
   ldi b, addr_cmds
   ld a, data_value
@@ -1751,7 +1759,9 @@ cc_normal:
 addr_cmds db 0x51,0x53,0x57,0x58,0x59,0x5A,0x5B,0x5C,0x5D,0x5E,0xFF
 reg_cmds db 0x40,0x60,0x70,0x80,0x90,0xA0,0xB0,0xC0,0xD0,0xE0,0xFF
 
-.bank 34
+.bank MK61_BANK_33
+MK61_DUMMY_33 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_34
 display:
   ldi a, 0x0C
   st a, 0x3C
@@ -1809,7 +1819,7 @@ p2_done:
   st a, 0x3C
   jmp do_return
 
-.bank 35
+.bank MK61_BANK_35
 print_entry:
   ld a, status
   ldi b, ST_ENTRY_NEG
@@ -1884,7 +1894,7 @@ pe_digits_done:
 pe_ret_exp:
   jmp do_return
 
-.bank 36
+.bank MK61_BANK_36
 print_entry_exp:
   ld a, status
   ldi b, ST_ENTRY_PHASE
@@ -1918,7 +1928,7 @@ pe_ret_2d:
 pe_done:
   jmp do_return
 
-.bank 37
+.bank MK61_BANK_37
 mul_main:
   ldi a, entry+2
   st a, ptr1
@@ -1996,7 +2006,7 @@ mm_skip_add:
 mm_ret_finish:
   jmp do_return
 
-.bank 38
+.bank MK61_BANK_38
 mul_add_packed:
   clr a
   st a, mul_carry
@@ -2061,7 +2071,7 @@ map_ret_prop:
 map_done:
   jmp do_return
 
-.bank 39
+.bank MK61_BANK_39
 get_prod_digit:
   ld a, mul_p
   shr a
@@ -2131,7 +2141,7 @@ spd_odd:
   st a, b
   jmp do_return
 
-.bank 40
+.bank MK61_BANK_40
 mul_propagate:
   ld a, mul_p
   ldi b, 0xFF
@@ -2200,7 +2210,9 @@ mu_loop:
   jnz mu_loop
   jmp do_return
 
-.bank 42
+.bank MK61_BANK_41
+MK61_DUMMY_41 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_42
 cmd_mul:
   ldi a, 19
   ldi b, entry_finalize
@@ -2276,7 +2288,7 @@ cm_ret_drop:
   st a, status
   jmp do_return
 
-.bank 43
+.bank MK61_BANK_43
 execute_command:
   ld a, data_value
   ldi b, 10
@@ -2360,7 +2372,7 @@ ex_enter:
 ex_ret_enter:
   jmp do_return
 
-.bank 44
+.bank MK61_BANK_44
 execute_high:
   ld a, data_value
   ldi b, 0x10
@@ -2410,7 +2422,7 @@ eh_div:
 eh_ret4:
   jmp do_return
 
-.bank 45
+.bank MK61_BANK_45
 div_main:
   ld a, temp+2
   ld b, temp+3
@@ -2487,7 +2499,7 @@ dm_zeroresult:
   st a, numX+5
   jmp do_return
 
-.bank 46
+.bank MK61_BANK_46
 div_do_step:
   ld a, div_step
   test a
@@ -2538,7 +2550,7 @@ ds_ret_store:
   st a, div_step
   jmp do_return
 
-.bank 47
+.bank MK61_BANK_47
 div_store_q:
   ld a, div_step
   test a
@@ -2577,7 +2589,7 @@ dsq_ret_put:
 dsq_done:
   jmp do_return
 
-.bank 48
+.bank MK61_BANK_48
 div_cmp:
   ld a, div_rem
   test a
@@ -2616,7 +2628,7 @@ dc_yes:
   st a, data_value
   jmp do_return
 
-.bank 49
+.bank MK61_BANK_49
 div_sub:
   clr a
   st a, div_borrow
@@ -2666,7 +2678,7 @@ ds_next:
 ds_done:
   jmp do_return
 
-.bank 50
+.bank MK61_BANK_50
 div_put_digit:
   ld a, div_ridx
   shr a
@@ -2708,7 +2720,7 @@ dpd_odd:
   st a, b
   jmp do_return
 
-.bank 51
+.bank MK61_BANK_51
 div_finish:
   ld a, entry
   ld b, temp
@@ -2743,7 +2755,7 @@ df_ret_norm:
 df_ret_copy:
   jmp do_return
 
-.bank 52
+.bank MK61_BANK_52
 cmd_div:
   ldi a, 19
   ldi b, entry_finalize
@@ -2793,7 +2805,7 @@ cd_ret6:
   st a, status
   jmp do_return
 
-.bank 53
+.bank MK61_BANK_53
 print_number:
   ld a, status
   ldi b, ST_ERROR
@@ -2860,7 +2872,7 @@ pn_zero:
   st a, 0x3C
   jmp do_return
 
-.bank 54
+.bank MK61_BANK_54
 print_natural:
   ld a, data_addr
   ld b, numX+1
@@ -2897,7 +2909,7 @@ pnat_no_point:
   jnz pnat_loop
   jmp do_return
 
-.bank 55
+.bank MK61_BANK_55
 print_scientific:
   clr a
   st a, data_value
@@ -2954,7 +2966,7 @@ psci_exp_value:
 psci_ret_exp:
   jmp do_return
 
-.bank 56
+.bank MK61_BANK_56
 find_last_x:
   ldi b, numX+5
   ldi c, 7
@@ -3023,7 +3035,7 @@ pxd_ready:
   st a, 0x3C
   jmp do_return
 
-.bank 57
+.bank MK61_BANK_57
 cmd_swap:
   ldi a, 19
   ldi b, entry_finalize
@@ -3094,7 +3106,7 @@ cr_ret5:
   st a, status
   jmp do_return
 
-.bank 58
+.bank MK61_BANK_58
 cmd_lstx:
   ldi a, 19
   ldi b, entry_finalize
@@ -3169,7 +3181,7 @@ cp_ret3:
   st a, status
   jmp do_return
 
-.bank 59
+.bank MK61_BANK_59
 cmd_square:
   ldi a, 19
   ldi b, entry_finalize
@@ -3224,7 +3236,7 @@ cq_ret7:
   st a, status
   jmp do_return
 
-.bank 60
+.bank MK61_BANK_60
 save_y:
   ld a, numY
   st a, tempY
@@ -3284,7 +3296,7 @@ restore_x:
   jmp do_return
 tempX db 0,0,0,0,0,0
 
-.bank 61
+.bank MK61_BANK_61
 cmd_inv:
   ldi a, 19
   ldi b, entry_finalize
@@ -3339,7 +3351,7 @@ ci_ret6:
   st a, status
   jmp do_return
 
-.bank 62
+.bank MK61_BANK_62
 execute_high2:
   ld a, data_value
   ldi b, 0x0F
@@ -3409,7 +3421,7 @@ eh2_rotate:
 eh2_ret6:
   jmp do_return
 
-.bank 63
+.bank MK61_BANK_63
 map_key:
   ld a, data_addr
   ldi b, 0x41
@@ -3453,7 +3465,7 @@ mk_ret_cyr:
   jmp do_return
 key_table_ascii db 0x30,0x00,0x31,0x01,0x32,0x02,0x33,0x03,0x34,0x04,0x35,0x05,0x36,0x06,0x37,0x07,0x38,0x08,0x39,0x09,0x2E,0x0A,0x2C,0x0A,0x2B,0x0B,0x2D,0x0C,0x2A,0x0D,0x2F,0x0E,0x0A,0x0F,0x0D,0x0F,0x08,0x12,0x65,0x10,0x6E,0x11,0x7E,0x11,0x63,0x12,0x66,0x13,0x6B,0x14,0x73,0x15,0x68,0x16,0x78,0x17,0x70,0x18,0x67,0x19,0x74,0x1A,0x79,0x1B,0x5B,0x1C,0x5D,0x1D,0x61,0x1E,0xFF
 
-.bank 64
+.bank MK61_BANK_64
 map_key_cyr:
   ld a, data_addr
   ldi b, key_table_cyr
@@ -3478,7 +3490,7 @@ mkc_not_found:
   jmp do_return
 key_table_cyr db 0xD3,0x10,0xF3,0x10,0xD2,0x11,0xF2,0x11,0xD1,0x12,0xF1,0x12,0xC0,0x13,0xE0,0x13,0xCB,0x14,0xEB,0x14,0xDB,0x15,0xFB,0x15,0xD0,0x16,0xF0,0x16,0xD7,0x17,0xF7,0x17,0xC7,0x18,0xE7,0x18,0xCF,0x19,0xEF,0x19,0xC5,0x1A,0xE5,0x1A,0xCD,0x1B,0xED,0x1B,0xD5,0x1C,0xF5,0x1C,0xDA,0x1D,0xFA,0x1D,0xD4,0x1E,0xF4,0x1E,0xFF
 
-.bank 65
+.bank MK61_BANK_65
 reg_set_addr:
   ld a, reg_idx
   mov b, a
@@ -3541,7 +3553,7 @@ rw_ret:
   jnz rw_loop
   jmp do_return
 
-.bank 66
+.bank MK61_BANK_66
 cmd_store:
   ld a, data_value
   ldi b, 0x0F
@@ -3569,7 +3581,7 @@ regs_ret3:
   jmp do_return
 
 
-.bank 67
+.bank MK61_BANK_67
 cmd_recall:
   ld a, data_value
   ldi b, 0x0F
@@ -3619,7 +3631,7 @@ regr_ret5:
   st a, status
   jmp do_return
 
-.bank 68
+.bank MK61_BANK_68
 execute_high3:
   ld a, data_value
   ldi b, 0x40
@@ -3664,7 +3676,7 @@ eh3_indirect:
 eh3_ret3:
   jmp do_return
 
-.bank 69
+.bank MK61_BANK_69
 prog_read_pc:
   ld a, pc
   ldi b, progmem
@@ -3732,7 +3744,7 @@ prog_read_next:
 prn_ret:
   jmp do_return
 
-.bank 70
+.bank MK61_BANK_70
 program_advance2:
   ld a, pc
   ldi b, 104
@@ -3781,7 +3793,7 @@ da_100:
   st a, data_value
   jmp do_return
 
-.bank 71
+.bank MK61_BANK_71
 handle_special_key:
   ld a, data_value
   ldi b, 21
@@ -3863,7 +3875,7 @@ hsk_ret_step:
 hsk_done:
   jmp do_return
 
-.bank 72
+.bank MK61_BANK_72
 complete_addr:
   ld a, status
   ldi b, ST_MODE
@@ -3894,7 +3906,7 @@ ca_ret_dec:
 ca_ret_flow:
   jmp do_return
 
-.bank 73
+.bank MK61_BANK_73
 display_prg:
   ldi a, "P"
   st a, 0x3C
@@ -3949,7 +3961,7 @@ dp_code_ready:
 dp_ret3:
   jmp do_return
 
-.bank 74
+.bank MK61_BANK_74
 run_program:
   ld a, status
   ldi b, ST_ERROR
@@ -4010,7 +4022,7 @@ ss_ret_dispatch:
 ss_done:
   jmp do_return
 
-.bank 75
+.bank MK61_BANK_75
 init_steps:
   ldi a, 0xFF
   st a, steps_lo
@@ -4081,7 +4093,7 @@ rn_stop:
 steps_lo db 0xFF
 steps_hi db 0xFF
 
-.bank 76
+.bank MK61_BANK_76
 flow_handler:
   ld a, data_value
   st a, pending_base
@@ -4137,7 +4149,7 @@ fh_nop:
   st a, data_value
   jmp do_return
 
-.bank 77
+.bank MK61_BANK_77
 flow_two_byte:
   ld a, pc
   ldi b, 104
@@ -4171,7 +4183,7 @@ ftb_ret_decode:
 ftb_ret_dispatch:
   jmp do_return
 
-.bank 78
+.bank MK61_BANK_78
 flow_dispatch:
   ld a, pending_base
   ldi b, 0x51
@@ -4232,7 +4244,7 @@ fd_ret_loop:
 flow_table db fd_goto, fd_done, fd_pp, fd_done, fd_done, fd_done, fd_cond, fd_loop, fd_cond, fd_loop, fd_loop, fd_cond, fd_loop, fd_cond
 loop_map db 2,0,3,1,0,0
 
-.bank 79
+.bank MK61_BANK_79
 cond_dispatch:
   ld a, pending_base
   ldi b, 0x57
@@ -4316,7 +4328,7 @@ cx_take:
 cx_done:
   jmp do_return
 
-.bank 80
+.bank MK61_BANK_80
 decrement_reg_first:
   ld a, data_value
   st a, dec_reg
@@ -4369,7 +4381,7 @@ drf_ret6:
   jmp do_return
 dec_reg db 0
 
-.bank 81
+.bank MK61_BANK_81
 decrement_reg_second:
   ld a, pending_base
   st a, reg_idx
@@ -4415,7 +4427,7 @@ drs_ret4:
   jmp do_return
 drs_nz db 0
 
-.bank 82
+.bank MK61_BANK_82
 push_return:
   ld a, ret_sp
   ldi b, 5
@@ -4460,7 +4472,7 @@ pop_empty:
 ret_sp db 0
 ret_stack db 0,0,0,0,0
 
-.bank 83
+.bank MK61_BANK_83
 mul_finish:
   ld a, entry
   ld b, temp
@@ -4502,7 +4514,7 @@ mf2_ret_norm:
 mf2_ret_copy:
   jmp do_return
 
-.bank 84
+.bank MK61_BANK_84
 mul_build_mant:
   ld a, prod
   ldi b, 0xF0
@@ -4568,7 +4580,7 @@ mbm_shift:
   st a, temp+5
   jmp do_return
 
-.bank 85
+.bank MK61_BANK_85
 number_to_index:
   ; input: 6-byte number in temp
   ; output: data_value = index 0..14, or ST_ERROR
@@ -4645,7 +4657,7 @@ nti_error:
   st a, status
   jmp do_return
 
-.bank 86
+.bank MK61_BANK_86
 small_int_to_temp:
   ; input data_value = value 0..14; writes 6-byte number to temp
   clr a
@@ -4703,7 +4715,7 @@ wrs_ret2:
 wrs_ret3:
   jmp do_return
 
-.bank 87
+.bank MK61_BANK_87
 pointer_read:
   ; input data_value = n; output data_value = index or ST_ERROR
   ld a, data_value
@@ -4727,7 +4739,7 @@ prd_ret2:
 prd_ret3:
   jmp do_return
 
-.bank 88
+.bank MK61_BANK_88
 indirect_ptr:
   clr a
   st a, ptr_mode
@@ -4814,7 +4826,7 @@ ptr_n db 0
 ptr_v db 0
 ptr_target db 0
 
-.bank 89
+.bank MK61_BANK_89
 indirect_store_cmd:
   ld a, data_value
   ldi b, 0x0F
@@ -4885,7 +4897,7 @@ irc_error:
   jmp do_return
 irc_n db 0
 
-.bank 90
+.bank MK61_BANK_90
 execute_indirect:
   ld a, data_value
   st a, ei_cmd
@@ -4945,7 +4957,7 @@ ei_ret3:
   jmp do_return
 ei_cmd db 0
 
-.bank 91
+.bank MK61_BANK_91
 indirect_flow_program:
 indirect_flow_interactive:
   ld a, data_value
@@ -5011,7 +5023,7 @@ if_base db 0
 if_reg db 0
 if_pc db 0
 
-.bank 92
+.bank MK61_BANK_92
 if_cond_eval:
   ; input pending_base = base; output data_value = 0/1
   ldi a, 79
@@ -5073,7 +5085,7 @@ ice_false:
   jmp do_return
 ice_zero db 0
 
-.bank 93
+.bank MK61_BANK_93
 dispatch_command:
   ; input data_value = command; returns stop flag in data_value
   ld a, data_value
@@ -5137,7 +5149,7 @@ disp_norm_done:
   jmp do_return
 disp_cmd db 0
 
-.bank 94
+.bank MK61_BANK_94
 interactive_flow:
   ld a, pending_base
   ldi b, 0x51
@@ -5183,7 +5195,7 @@ ifl_ret_loop:
   jmp do_return
 ifl_table db ifl_goto, ifl_done, ifl_pp, ifl_done, ifl_done, ifl_done, ifl_cond, ifl_loop, ifl_cond, ifl_loop, ifl_loop, ifl_cond, ifl_loop, ifl_cond
 
-.bank 95
+.bank MK61_BANK_95
 interactive_loop:
   ldi a, 96
   ldi b, save_entry_state
@@ -5219,7 +5231,7 @@ il_ret3:
   jmp do_return
 if_loop_map db 2,0,3,1,0,0
 
-.bank 96
+.bank MK61_BANK_96
 save_entry_state:
   ld a, prod
   st a, ps0
@@ -5287,7 +5299,7 @@ ps_exp db 0
 ps_cnt db 0
 ps_st db 0
 
-.bank 97
+.bank MK61_BANK_97
 entry_update_x:
   ld a, status
   st a, eu_saved
@@ -5311,7 +5323,7 @@ eu_ret1:
 eu_saved db 0
 eu_work db 0
 
-.bank 98
+.bank MK61_BANK_98
 execute_scientific:
   ld a, data_value
   ldi b, 0x31
@@ -5386,7 +5398,7 @@ es_error:
   st a, status
   jmp do_return
 
-.bank 99
+.bank MK61_BANK_99
 unary_prologue:
   ldi a, 19
   ldi b, entry_finalize
@@ -5462,7 +5474,7 @@ ks_finish:
   st a, status
   jmp do_return
 
-.bank 100
+.bank MK61_BANK_100
 execute_math:
   ld a, data_value
   ldi b, 0x20
@@ -5540,7 +5552,7 @@ em_sqrt:
 em_ret5:
   jmp do_return
 
-.bank 101
+.bank MK61_BANK_101
 sqrt_main:
   ldi a, 19
   ldi b, entry_finalize
@@ -5587,7 +5599,7 @@ sqm_negative:
   st a, status
   jmp do_return
 
-.bank 102
+.bank MK61_BANK_102
 k_int:
   ldi a, 99
   ldi b, unary_prologue
@@ -5652,7 +5664,7 @@ ki_keep:
 ki_f db 0
 ki_ptr db 0
 
-.bank 103
+.bank MK61_BANK_103
 k_frac:
   ldi a, 99
   ldi b, unary_prologue
@@ -5725,7 +5737,7 @@ kf_keep:
   jmp do_return
 kf_count db 0
 
-.bank 104
+.bank MK61_BANK_104
 compare_xy:
   ldi a, 60
   ldi b, save_x
@@ -5801,7 +5813,7 @@ kcp_ret7:
   jmp do_return
 kcp_result db 0
 
-.bank 105
+.bank MK61_BANK_105
 kmax:
   ldi a, 99
   ldi b, unary_prologue
@@ -5833,7 +5845,7 @@ kmx_keep:
   st a, status
   jmp do_return
 
-.bank 106
+.bank MK61_BANK_106
 shift_left_nibble:
   ld a, ptr1
   ldi b, 3
@@ -5861,7 +5873,7 @@ sln_loop:
   jnz sln_loop
   jmp do_return
 
-.bank 107
+.bank MK61_BANK_107
 sqrt_compute:
   ldi a, 60
   ldi b, save_y
@@ -5922,7 +5934,7 @@ sqc_ret9:
   jmp do_return
 sqc_count db 0
 
-.bank 108
+.bank MK61_BANK_108
 sqrt_init:
   ld a, numX1+1
   ldi b, 1
@@ -5964,7 +5976,7 @@ sqi_lookup:
 sqrt_even_tab db 0x10,0x14,0x17,0x20,0x22,0x24,0x26,0x28,0x30
 sqrt_odd_tab db 0x31,0x44,0x54,0x63,0x70,0x77,0x83,0x89,0x94
 
-.bank 109
+.bank MK61_BANK_109
 sqrt_newton:
   ldi a, numX
   st a, ptr1
@@ -6031,7 +6043,7 @@ sqn_ret9:
   jmp do_return
 sqn_ny db 0,0,0,0,0,0
 
-.bank 110
+.bank MK61_BANK_110
 reg_read_stub:
   ld a, data_addr
   ld b, a
@@ -6044,7 +6056,7 @@ reg_write_stub:
   jmp do_return
 regmem db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-.bank 111
+.bank MK61_BANK_111
 prog_read_stub:
   ld a, data_addr
   ld b, a
@@ -6057,7 +6069,7 @@ prog_write_stub:
   jmp do_return
 progmem db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-.bank 112
+.bank MK61_BANK_112
 sqrt_correct:
   ldi a, 117
   ldi b, copy_numx_s
@@ -6133,7 +6145,7 @@ sqr_finish:
 sqr_ret8:
   jmp do_return
 
-.bank 113
+.bank MK61_BANK_113
 save_z:
   ld a, numZ
   st a, szt_z0
@@ -6203,7 +6215,7 @@ szt_t3 db 0
 szt_t4 db 0
 szt_t5 db 0
 
-.bank 114
+.bank MK61_BANK_114
 sqrt_build_n:
   ld a, numX1+1
   ldi b, 1
@@ -6278,7 +6290,7 @@ sbn_odd:
   st a, sqrt_n+7
   jmp do_return
 
-.bank 115
+.bank MK61_BANK_115
 sqrt_square:
   clr a
   st a, entry
@@ -6311,7 +6323,7 @@ sqs_ret2:
 sqs_ret3:
   jmp do_return
 
-.bank 116
+.bank MK61_BANK_116
 sqrt_compare:
   ldi b, prod
   ldi c, sqrt_n
@@ -6344,7 +6356,7 @@ scm_equal:
   jmp do_return
 scm_count db 0
 
-.bank 117
+.bank MK61_BANK_117
 copy_x1_entry:
   ldi a, numX1
   st a, ptr1
@@ -6424,7 +6436,7 @@ copy_s_numx:
 ch_ret6:
   jmp do_return
 
-.bank 118
+.bank MK61_BANK_118
 sqrt_check:
   ldi a, 115
   ldi b, sqrt_square
@@ -6460,7 +6472,7 @@ sh2_odd:
   st a, numX+1
   jmp do_return
 
-.bank 119
+.bank MK61_BANK_119
 sqrt_load_s_entry:
   clr a
   st a, entry
@@ -6532,7 +6544,7 @@ sid_ret5:
 sid_ret6:
   jmp do_return
 
-.bank 120
+.bank MK61_BANK_120
 sqrt_adjust_s:
   ld a, numX1+1
   ldi b, 1
@@ -6569,7 +6581,7 @@ saj_done:
   jmp do_return
 saj_er db 0
 
-.bank 121
+.bank MK61_BANK_121
 copy_numz_entry:
   ldi a, numZ
   st a, ptr1
@@ -6615,7 +6627,7 @@ copy_numx_numz:
 c2_ret4:
   jmp do_return
 
-.bank 122
+.bank MK61_BANK_122
 copy_numx_numt:
   ldi a, numX
   st a, ptr1
@@ -6661,7 +6673,7 @@ copy_x1_numx:
 c3_ret4:
   jmp do_return
 
-.bank 123
+.bank MK61_BANK_123
 load_one_entry:
   ldi b, cn_one
   ldi c, entry
@@ -6714,7 +6726,7 @@ cn_hundred db 0,2,0x10,0,0,0
 cn_ten db 0,1,0x10,0,0,0
 cn_rnd db 0,0xFF,0x40,0x40,0x67,0x00
 
-.bank 124
+.bank MK61_BANK_124
 gl_eval:
   ldi a, 117
   ldi b, copy_numx_x1
@@ -6772,7 +6784,7 @@ gse_ret8:
 gse_ret9:
   jmp do_return
 
-.bank 125
+.bank MK61_BANK_125
 gl_make_dy:
   ldi a, 123
   ldi b, load_two_entry
@@ -6818,7 +6830,7 @@ gdv_ret7:
 gdv_ret8:
   jmp do_return
 
-.bank 126
+.bank MK61_BANK_126
 gl_driver:
   ldi a, 9
   st a, gdr_k
@@ -6849,7 +6861,7 @@ gdr_ret3:
   jmp do_return
 gdr_k db 0
 
-.bank 127
+.bank MK61_BANK_127
 gl_stage_a:
   ld a, gl_param
   ldi b, 0x10
@@ -6901,7 +6913,7 @@ gsa_ret3:
   jmp do_return
 gsa_sq_tab db 0x81,1, 0x64,1, 0x49,1, 0x36,1, 0x25,1, 0x16,1, 0x90,0, 0x40,0, 0x10,0
 
-.bank 128
+.bank MK61_BANK_128
 gl_stage_b:
   ld a, data_value
   shl a
@@ -6946,7 +6958,7 @@ gsb_ret4:
 gsb_ret5:
   jmp do_return
 
-.bank 129
+.bank MK61_BANK_129
 gl_stage_c:
   ldi a, 117
   ldi b, copy_numx_entry
@@ -6974,7 +6986,7 @@ gsc_noflip:
 gsc_ret3:
   jmp do_return
 
-.bank 130
+.bank MK61_BANK_130
 sci_begin:
   ld a, spare
   st a, sb_spare
@@ -7040,7 +7052,7 @@ sb_ret6:
 sb_xsave db 0,0,0,0,0,0
 sb_spare db 0
 
-.bank 131
+.bank MK61_BANK_131
 sci_make_int_temp:
   ld a, data_value
   test a
@@ -7104,7 +7116,7 @@ smi_zero:
   jmp do_return
 smi_sign db 0
 
-.bank 132
+.bank MK61_BANK_132
 sci_floor:
   ld a, numX+2
   ld b, numX+3
@@ -7192,7 +7204,7 @@ sfl_positive:
   st a, data_value
   jmp do_return
 
-.bank 133
+.bank MK61_BANK_133
 sci_scale_check:
   ld a, numX+1
   ld b, data_value
@@ -7224,7 +7236,7 @@ ssc_zero:
 ssc_ok:
   jmp do_return
 
-.bank 134
+.bank MK61_BANK_134
 sci_m_minus_one:
   ldi a, 123
   ldi b, load_one_temp
@@ -7264,7 +7276,7 @@ so1_ret5:
 so1_ret6:
   jmp do_return
 
-.bank 135
+.bank MK61_BANK_135
 sci_div_x1_by_numx:
   ldi a, 117
   ldi b, copy_numx_temp
@@ -7317,7 +7329,7 @@ so2_ret8:
 so2_ret9:
   jmp do_return
 
-.bank 136
+.bank MK61_BANK_136
 ln_flow:
   ld a, numX+1
   st a, lnf_e
@@ -7336,7 +7348,7 @@ lnf_ret2:
   jmp do_return
 lnf_e db 0
 
-.bank 137
+.bank MK61_BANK_137
 ln_final:
   ld a, data_value
   test a
@@ -7377,7 +7389,7 @@ lnf_ret6:
 lnf_done:
   jmp do_return
 
-.bank 138
+.bank MK61_BANK_138
 ln_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -7417,7 +7429,7 @@ lne_error:
   or a, b
   st a, status
   jmp do_return
-.bank 139
+.bank MK61_BANK_139
 lg_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -7473,7 +7485,7 @@ lge_error:
   st a, status
   jmp do_return
 
-.bank 140
+.bank MK61_BANK_140
 sci_exp_reduce:
   ldi a, 117
   ldi b, copy_numx_x1
@@ -7541,7 +7553,7 @@ etf_ret11:
   jmp do_return
 etf_n db 0
 
-.bank 141
+.bank MK61_BANK_141
 sci_exp_post:
   ldi a, 123
   ldi b, load_one_temp
@@ -7594,7 +7606,7 @@ exp_ret8:
 exp_ret9:
   jmp do_return
 
-.bank 142
+.bank MK61_BANK_142
 sci_ln_compute:
   ldi a, 121
   ldi b, copy_numx_numz
@@ -7657,7 +7669,7 @@ slc_ret8:
   st a, spare
   jmp do_return
 
-.bank 143
+.bank MK61_BANK_143
 sci_exp_compute:
   ldi a, 140
   ldi b, sci_exp_reduce
@@ -7723,7 +7735,7 @@ ecm_ret7:
   jmp do_return
 ecm_n db 0
 
-.bank 144
+.bank MK61_BANK_144
 exp_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -7784,7 +7796,7 @@ tpe_ret6:
 tpe_ret7:
   jmp do_return
 
-.bank 145
+.bank MK61_BANK_145
 execute_sci:
   ld a, data_value
   ldi b, 0x15
@@ -7853,11 +7865,11 @@ exs_ret6:
   jmp do_return
 exs_table db exs_tenpow, exs_exp, exs_lg, exs_ln, exs_trig, exs_trig, exs_trig, exs_trig, exs_trig, exs_trig, exs_pow
 
-.bank 146
+.bank MK61_BANK_146
 ; call stack: 64 entries of 2 bytes (caller bank, return address)
 stack_mem db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 
-.bank 147
+.bank MK61_BANK_147
 pow_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -7925,7 +7937,7 @@ pw_error:
   st a, status
   jmp do_return
 
-.bank 148
+.bank MK61_BANK_148
 pow_cont:
   ; exponent -> temp
   ldi a, pow_xsave
@@ -7965,7 +7977,7 @@ pc_ret5:
 pc_ret6:
   jmp do_return
 
-.bank 149
+.bank MK61_BANK_149
 execute_k_extra:
   ld a, data_value
   ldi b, 0x26
@@ -8003,7 +8015,7 @@ kx_addr db 0
 kx_banks db 151,0,0,0,157,0,0,0,0,0,153,0,0,152,0,0,0,161,162,163,164,166
 kx_addrs db km_to_g,0,0,0,km_to_ch,0,0,0,0,0,kch_to_m,0,0,kg_to_m,0,0,0,kand,kor,kxor,knot,rnd_entry
 
-.bank 150
+.bank MK61_BANK_150
 ks_save_x:
   ldi a, numX
   st a, ptr1
@@ -8082,7 +8094,7 @@ ksfk_ret1:
 ksfk_ret2:
   jmp do_return
 
-.bank 151
+.bank MK61_BANK_151
 ; H.M -> H (0x26): result = X + 2*frac(X)/3
 km_to_g:
   ldi a, 99
@@ -8154,7 +8166,7 @@ kmg_ret12:
 kmg_ret13:
   jmp do_return
 
-.bank 152
+.bank MK61_BANK_152
 ; H -> H.M (0x33): result = X - 0.4*frac(X)
 kg_to_m:
   ldi a, 99
@@ -8232,7 +8244,7 @@ kgh_ret12:
 kgh_ret13:
   jmp do_return
 
-.bank 153
+.bank MK61_BANK_153
 ; H -> H.M.S (0x30), part 1
 kch_to_m:
   ldi a, 19
@@ -8313,7 +8325,7 @@ kcm_ret13:
 kcm_ret14:
   jmp do_return
 
-.bank 154
+.bank MK61_BANK_154
 kch_part2:
   ldi a, 102
   ldi b, k_int
@@ -8373,7 +8385,7 @@ kcm2_ret9:
 kcm2_ret10:
   jmp do_return
 
-.bank 155
+.bank MK61_BANK_155
 kch_part3:
   ldi a, 117
   ldi b, copy_x1_entry
@@ -8419,7 +8431,7 @@ kcm3_ret7:
 kcm3_ret8:
   jmp do_return
 
-.bank 156
+.bank MK61_BANK_156
 kch_part4:
   ldi a, 122
   ldi b, copy_numt_entry
@@ -8477,7 +8489,7 @@ kcm4_ret9:
 kcm4_ret10:
   jmp do_return
 
-.bank 157
+.bank MK61_BANK_157
 ; H.M.S -> H (0x2A), part A
 km_to_ch:
   ldi a, 19
@@ -8558,7 +8570,7 @@ kmc_ret13:
 kmc_ret14:
   jmp do_return
 
-.bank 158
+.bank MK61_BANK_158
 kmc_part_b1:
   ldi a, 102
   ldi b, k_int
@@ -8618,7 +8630,7 @@ kmcb1_ret9:
 kmcb1_ret10:
   jmp do_return
 
-.bank 159
+.bank MK61_BANK_159
 kmc_part_b2:
   ldi a, 117
   ldi b, copy_x1_entry
@@ -8664,7 +8676,7 @@ kmcb2_ret7:
 kmcb2_ret8:
   jmp do_return
 
-.bank 160
+.bank MK61_BANK_160
 kmc_part_c:
   ldi a, 122
   ldi b, copy_numt_entry
@@ -8722,7 +8734,7 @@ kmcc_ret9:
 kmcc_ret10:
   jmp do_return
 
-.bank 161
+.bank MK61_BANK_161
 kand:
   ldi a, 99
   ldi b, unary_prologue
@@ -8772,7 +8784,7 @@ kand_ret3:
   st a, status
   jmp do_return
 
-.bank 162
+.bank MK61_BANK_162
 kor:
   ldi a, 99
   ldi b, unary_prologue
@@ -8822,7 +8834,7 @@ kor_ret3:
   st a, status
   jmp do_return
 
-.bank 163
+.bank MK61_BANK_163
 kxor:
   ldi a, 99
   ldi b, unary_prologue
@@ -8872,7 +8884,7 @@ kxor_ret3:
   st a, status
   jmp do_return
 
-.bank 164
+.bank MK61_BANK_164
 knot:
   ldi a, 99
   ldi b, unary_prologue
@@ -8913,7 +8925,7 @@ knot_ret2:
   st a, status
   jmp do_return
 
-.bank 165
+.bank MK61_BANK_165
 rnd_state db 0,0,0,0,0,0
 rnd_load_entry:
   ldi b, rnd_state
@@ -8952,7 +8964,7 @@ rnd_cy_loop:
   jnz rnd_cy_loop
   jmp do_return
 
-.bank 166
+.bank MK61_BANK_166
 rnd_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -9010,7 +9022,7 @@ rnd_ret9:
   jmp do_return
 rnd_x7 db 0
 
-.bank 167
+.bank MK61_BANK_167
 rnd_part2:
   ldi a, 117
   ldi b, copy_numx_temp
@@ -9082,7 +9094,7 @@ rnd2_ret11:
 rnd2_ret12:
   jmp do_return
 
-.bank 168
+.bank MK61_BANK_168
 t_load_entry:
   ld b, const_ptr
   ldi c, entry
@@ -9128,7 +9140,7 @@ t_ln_loop:
   jnz t_ln_loop
   jmp do_return
 
-.bank 169
+.bank MK61_BANK_169
 from_rad:
   ld a, status2
   ldi b, 3
@@ -9178,7 +9190,7 @@ fr_ret6:
 fr_done:
   jmp do_return
 
-.bank 170
+.bank MK61_BANK_170
 to_rad:
   ld a, status2
   ldi b, 3
@@ -9228,7 +9240,7 @@ tr_ret6:
 tr_done:
   jmp do_return
 
-.bank 171
+.bank MK61_BANK_171
 atan_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -9275,7 +9287,7 @@ atn_end:
 atn_ret5:
   jmp do_return
 
-.bank 172
+.bank MK61_BANK_172
 trig_dispatch:
   ld a, data_value
   ldi b, 0x19
@@ -9313,7 +9325,7 @@ td_addr db 0
 td_banks db 176,177,171,188,189,185
 td_addrs db asin_entry,acos_entry,atan_entry,sin_entry,cos_entry,tan_entry
 
-.bank 173
+.bank MK61_BANK_173
 atan_eval:
   ; nonzero input; |X| > 1?
   ld a, numX+1
@@ -9380,7 +9392,7 @@ ae_ret7:
 ae_ret8:
   jmp do_return
 
-.bank 174
+.bank MK61_BANK_174
 atan_big:
   ldi a, 0x10
   st a, spare
@@ -9438,7 +9450,7 @@ ab_ret8:
   jmp do_return
 ab_sign db 0
 
-.bank 175
+.bank MK61_BANK_175
 asin_core:
   ldi a, 150
   ldi b, ks_save_x
@@ -9511,7 +9523,7 @@ asc_ret12:
 asc_ret13:
   jmp do_return
 
-.bank 176
+.bank MK61_BANK_176
 asin_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -9580,7 +9592,7 @@ asn_error:
   st a, status
   jmp do_return
 
-.bank 177
+.bank MK61_BANK_177
 acos_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -9643,7 +9655,7 @@ acs_error:
   st a, status
   jmp do_return
 
-.bank 178
+.bank MK61_BANK_178
 classify_unit:
   ld a, numX+2
   ld b, numX+3
@@ -9703,7 +9715,7 @@ zero_numx:
   st a, numX+5
   jmp do_return
 
-.bank 179
+.bank MK61_BANK_179
 load_halfpi_mode_numx:
   ld a, status2
   ldi b, 3
@@ -9751,7 +9763,7 @@ lp_set:
 lp_ret:
   jmp do_return
 
-.bank 180
+.bank MK61_BANK_180
 asin_interior:
   ldi a, 175
   ldi b, asin_core
@@ -9798,7 +9810,7 @@ aci_ret4:
 aci_ret5:
   jmp do_return
 
-.bank 181
+.bank MK61_BANK_181
 sqrt_raw:
   ldi a, 108
   ldi b, sqrt_init
@@ -9829,7 +9841,7 @@ sraw_ret3:
   jmp do_return
 sraw_count db 0
 
-.bank 182
+.bank MK61_BANK_182
 trig_reduce:
   ldi a, 150
   ldi b, ks_save_x
@@ -9898,7 +9910,7 @@ tr1_ret11:
   jmp do_return
 red_qneg db 0
 
-.bank 183
+.bank MK61_BANK_183
 trig_reduce2:
   ldi a, 117
   ldi b, copy_numx_temp
@@ -9945,7 +9957,7 @@ tr2_ret6:
 tr2_ret7:
   jmp do_return
 
-.bank 184
+.bank MK61_BANK_184
 trig_reduce3:
   ldi a, 0
   st a, red_par
@@ -10014,7 +10026,7 @@ tr3_ret:
   jmp do_return
 red_par db 0
 
-.bank 185
+.bank MK61_BANK_185
 tan_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -10094,7 +10106,11 @@ tan_end:
 tan_ret9:
   jmp do_return
 
-.bank 188
+.bank MK61_BANK_186
+MK61_DUMMY_186 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_187
+MK61_DUMMY_187 db 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+.bank MK61_BANK_188
 sin_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -10150,7 +10166,7 @@ sin_end:
 sin_ret5:
   jmp do_return
 
-.bank 189
+.bank MK61_BANK_189
 cos_entry:
   ldi a, 19
   ldi b, entry_finalize
@@ -10206,7 +10222,7 @@ cos_end:
 cos_ret5:
   jmp do_return
 
-.bank 190
+.bank MK61_BANK_190
 sin_post:
   ldi a, 0x20
   st a, spare
@@ -10288,7 +10304,7 @@ sp_ret12:
 sp_done:
   jmp do_return
 
-.bank 191
+.bank MK61_BANK_191
 cos_post:
   ldi a, 0x20
   st a, spare
@@ -10349,7 +10365,7 @@ cpost_ret10:
 cpost_ret11:
   jmp do_return
 
-.bank 192
+.bank MK61_BANK_192
 sin_halfpi:
   ld a, const_ptr
   st a, sh_flags
@@ -10401,7 +10417,7 @@ cz_done:
 sh_flags db 0
 cz_flags db 0
 
-.bank 193
+.bank MK61_BANK_193
 cos_post2:
   ldi a, 150
   ldi b, ks_load_x_entry

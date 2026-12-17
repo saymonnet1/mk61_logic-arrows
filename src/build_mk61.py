@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Собрать mk61.asm из модульных исходников."""
+"""Собрать legacy/mk61.asm из модульных исходников."""
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
 
 MODULES = [
     'print.asm', 'print3.asm', 'stack.asm', 'util7.asm', 'add.asm', 'util9.asm', 'util10.asm',
@@ -51,7 +52,8 @@ def main():
     ]
     parts.extend(read(m) for m in MODULES)
     out = '\n'.join(parts)
-    path = os.path.join(HERE, 'mk61.asm')
+    path = os.path.join(ROOT, 'legacy', 'mk61.asm')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         f.write(out)
     print(f'written {path} ({len(out)} bytes)')
