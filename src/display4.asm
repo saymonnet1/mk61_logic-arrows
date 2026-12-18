@@ -1,10 +1,8 @@
 .bank 194
 display4:
-  ld a, ptr1
-  st a, d4_ptr1
-  ld a, ptr2
-  st a, d4_ptr2
   ldi a, 0x0C
+  st a, 0x3C
+  ldi a, 0x0D
   st a, 0x3C
   ld a, status
   ldi b, ST_MODE
@@ -55,10 +53,6 @@ d4_ret_restx:
   ldi c, d4_ret_bottom
   jmp do_call
 d4_ret_bottom:
-  ld a, d4_ptr1
-  st a, ptr1
-  ld a, d4_ptr2
-  st a, ptr2
   jmp do_return
 d4_prg:
   ldi a, 198
@@ -66,14 +60,8 @@ d4_prg:
   ldi c, d4_ret_prg
   jmp do_call
 d4_ret_prg:
-  ld a, d4_ptr1
-  st a, ptr1
-  ld a, d4_ptr2
-  st a, ptr2
   jmp do_return
 d4_status db 0
-d4_ptr1 db 0
-d4_ptr2 db 0
 
 .bank 195
 d4_print_reg:

@@ -2,6 +2,8 @@
 display:
   ldi a, 0x0C
   st a, 0x3C
+  ldi a, 0x0D
+  st a, 0x3C
   ld a, status
   ldi b, ST_MODE
   and a, b
