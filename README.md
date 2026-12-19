@@ -32,6 +32,9 @@ KСЧ, преобразования Г/М/Ч), переключатель угл
 2. Вставьте diskette `mk61_chubrik32k_stack12x4.arrows` в компьютер.
 3. Управляйте с клавиатуры компьютера; раскладка приведена ниже.
 
+Файл `.arrows` можно открыть в игре при помощи плагина
+[Logic-Arrows-Saver](https://github.com/saymonnet1/Logic-Arrows-Saver?tab=readme-ov-file).
+
 ### Эмулятор
 
 1. Загрузите `mk61_stack12x4.asm` во внешний Python-эмулятор
